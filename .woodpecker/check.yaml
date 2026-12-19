@@ -25,8 +25,10 @@ steps:
       - python3 -m unittest discover -s scripts/tests -p test_agent_install.py -v
       - python3 -m unittest discover -s scripts/tests -p test_revclip_cli.py -v
   - name: feedback-relay
-    image: node:24-bookworm-slim@sha256:2fe369e969550cde8e867afc3fe370b260140cab4a23d467074295b42163d553
+    # workerdが起動時に参照するシステムのルート証明書を含む公式イメージ。
+    image: node:24-bookworm@sha256:4263982f73a031278ff65ad6b3ddcc9d1c636d841d09cc827b291030995dec3b
     commands:
+      - test -s /etc/ssl/certs/ca-certificates.crt
       - cd services/feedback
       - npm ci
       - npm test
