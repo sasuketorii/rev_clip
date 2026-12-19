@@ -106,8 +106,9 @@ Miniflare/workerd regression with all outbound traffic intercepted locally.
 The runtime test is mandatory: from `services/feedback`, run `npm ci` then
 `npm test` using Node 24. Miniflare is an exact, lockfile-pinned development
 dependency; missing dependencies fail instead of skipping runtime acceptance.
-The `5.20260915.0-alpha` pin supports the deployed compatibility date, which the
-latest stable 4.x runtime could not load. It is not a production Worker dependency.
+2026-12-19 に開発専用の Miniflare を安定版 `5.20261216.0` に更新しました。
+本番の互換日付 `2026-09-15` を維持したまま、実行環境の試験を含む23件が成功しました。
+この変更に Worker 本体や本番設定の変更はありません。
 
 Local contract tests cover strict input validation, streaming size limits, missing
 secrets, both rate limits, upstream errors, stalled requests, stalled responses,

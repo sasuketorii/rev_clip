@@ -150,11 +150,10 @@ every request locally, using synthetic bindings to check HTTP-200 success and 30
 rejection with exactly one send attempt. No external upstream is contacted.
 Node-only fetch mocks do not validate workerd's supported fetch options.
 
-Miniflare is pinned to `5.20260915.0-alpha` solely for local/CI tests. The latest
-stable 4.x runtime failed to start with production's `2026-09-15` compatibility
-date, so this pin preserves the actual compatibility setting. It adds no Worker
-runtime dependency. CI uses Node 24, runs `npm ci` and then `npm test` with
-`services/feedback` as its working directory.
+ローカルとCIのテスト専用に安定版の Miniflare `5.20261216.0` を固定しています。
+本番と同じ互換日付 `2026-09-15` を使用します。Worker の実行時依存には含めません。
+Node.js 24 でこのディレクトリから `npm ci`、`npm test` を実行します。
+更新時は `npm audit --include=dev` で間接依存も確認します。
 
 ## Official sources checked 2026-09-16
 
