@@ -5,6 +5,19 @@ struct RCOCRSettings: Sendable, Codable {
     let language: String
     let correction: Bool
     let preferredLanguages: [String]
+
+    /// 単一言語の指定と文章補正は従来どおりVisionで処理する。
+    var usesBundledOCR: Bool {
+        #if arch(arm64)
+        guard !correction else { return false }
+        if language == "ja-en" { return true }
+        guard language == "auto" else { return false }
+        let primary = (preferredLanguages.first ?? "ja").split { $0 == "-" || $0 == "_" }.first?.lowercased()
+        return primary == "ja" || primary == "en"
+        #else
+        return false
+        #endif
+    }
 }
 
 struct RCOCRLine: Sendable, Codable {

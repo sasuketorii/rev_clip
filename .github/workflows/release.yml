@@ -213,6 +213,7 @@ jobs:
           SIGN_IDENTITY="Developer ID Application"
 
           # Archive/build settings may omit secure timestamps on command-line tools.
+          codesign --force --options runtime --timestamp --sign "${SIGN_IDENTITY}" "${APP_PATH}/Contents/Frameworks/libonnxruntime.1.dylib"
           for helper in revclip revclip-ocr; do
             codesign --force --options runtime --timestamp --sign "${SIGN_IDENTITY}" "${APP_PATH}/Contents/Helpers/${helper}"
           done

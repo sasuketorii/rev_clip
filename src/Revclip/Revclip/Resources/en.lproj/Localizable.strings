@@ -353,7 +353,7 @@
 "OCR Recognition Failed" = "Could not recognize text. Please try again.";
 "OCR Automatic" = "Automatic";
 "OCR Japanese English" = "Japanese + English";
-"OCR Settings Help" = "Uses Apple Vision on your Mac. A display frame is temporarily captured; images are not saved or sent. Copied text remains on the OS clipboard. Vertical writing, complex columns and handwriting are not guaranteed.";
+"OCR Settings Help" = "On Apple silicon, Japanese + English and Automatic (Japanese or English first) use bundled OCR with correction off. Other settings use Apple Vision. A display frame is temporarily captured; images are not saved or sent. Copied text remains on the OS clipboard. Vertical writing, complex columns and handwriting are not guaranteed.";
 "OCR Correction Help" = "Use correction for natural language. This may change recognized URLs or code.";
 "OCR Shortcut" = "Shortcut";
 "OCR Language" = "Recognition language";

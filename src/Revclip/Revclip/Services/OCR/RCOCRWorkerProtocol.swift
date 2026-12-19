@@ -37,13 +37,20 @@ enum RCOCRWorkerProtocol {
         }
         return data
     }
-    static func readRequest(from handle: FileHandle) throws -> (CGImage, RCOCRSettings) {
+    static func readPixels(from handle: FileHandle) throws -> (Data, Header) {
         let prefix = try readExactly(4, from: handle)
         let length = prefix.reduce(0) { ($0 << 8) | Int($1) }
         guard length > 0, length <= maximumHeaderBytes else { throw RCOCRError.inputTooLarge }
         let header = try JSONDecoder().decode(Header.self, from: readExactly(length, from: handle))
         guard let count = header.byteCount else { throw RCOCRError.inputTooLarge }
-        let pixels = try readExactly(count, from: handle)
+        return (try readExactly(count, from: handle), header)
+    }
+    static func readRequest(from handle: FileHandle) throws -> (CGImage, RCOCRSettings) {
+        let (pixels, header) = try readPixels(from: handle)
+        return (try image(pixels: pixels, header: header), header.settings)
+    }
+    static func image(pixels: Data, header: Header) throws -> CGImage {
+        guard header.byteCount == pixels.count else { throw RCOCRError.invalidSelection }
         guard let provider = CGDataProvider(data: pixels as CFData),
               let space = CGColorSpace(name: CGColorSpace.sRGB),
               let image = CGImage(width: header.width, height: header.height, bitsPerComponent: 8,
@@ -52,7 +59,7 @@ enum RCOCRWorkerProtocol {
                   provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else {
             throw RCOCRError.invalidSelection
         }
-        return (image, header.settings)
+        return image
     }
     static func writeRequest(image: CGImage, settings: RCOCRSettings, to handle: FileHandle) throws {
         let header = Header(version: 2, width: image.width, height: image.height, settings: settings)

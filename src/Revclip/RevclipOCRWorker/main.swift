@@ -14,13 +14,19 @@ guard getppid() == parentPID else { exit(1) }
 // clipboard access, history access, or network requests.
 let response: RCOCRWorkerProtocol.Response = autoreleasepool {
     do {
-        let (image, settings) = try RCOCRWorkerProtocol.readRequest(from: .standardInput)
-        let result = try RCVisionTextRecognizer.recognizeCrop(image, settings: settings, cancellation: RCOCRCancellation())
+        let (pixels, header) = try RCOCRWorkerProtocol.readPixels(from: .standardInput)
+        #if arch(arm64)
+        if header.settings.usesBundledOCR {
+            return .init(result: try RCBundledTextRecognizer.recognize(pixels, header: header), failure: nil)
+        }
+        #endif
+        let image = try RCOCRWorkerProtocol.image(pixels: pixels, header: header)
+        let result = try RCVisionTextRecognizer.recognizeCrop(image, settings: header.settings, cancellation: RCOCRCancellation())
         return .init(result: .init(text: result.text, lines: [], languages: result.languages,
                                   revision: result.revision, seconds: result.seconds), failure: nil)
     } catch {
         Logger(subsystem: "com.revclip", category: "OCRWorker").error(
-            "Vision failed domain=\((error as NSError).domain, privacy: .public) code=\((error as NSError).code)")
+            "OCR failed domain=\((error as NSError).domain, privacy: .public) code=\((error as NSError).code)")
         let failure: String
         switch error {
         case RCOCRError.noText: failure = "noText"

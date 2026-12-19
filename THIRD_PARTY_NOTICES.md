@@ -29,3 +29,9 @@ The settings wordmark uses the bundled Poppins SemiBold font from the
 Copyright 2020 The Poppins Project Authors. Licensed under the
 [SIL Open Font License 1.1](src/Revclip/Revclip/Resources/Fonts/OFL.txt).
 The font and complete license are included in the application resources.
+
+## Revclip OCR
+
+[PaddlePaddleのPP-OCRv6 Tiny検出](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx/tree/2ba1506c0380b8f0b03dd142459aac66d4421f6c)と[Small認識](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/tree/b8f84f0b80c529de40b4fbb3544b84fa7233a513)を[Apache License 2.0](src/Revclip/OCRAssets/PaddleOCR-LICENSE.txt)で使用しています。重みは変更していません。認識辞書はCTCの空文字と半角空白を追加してJSONに変換しました。
+
+[ONNX Runtime 1.32.0](https://github.com/microsoft/onnxruntime/releases/tag/v1.32.0) はMicrosoftのMITライセンスで使用しています。アプリの `Contents/Resources/RevclipOCR` に原文の `ONNXRuntime-LICENSE.txt`、`ONNXRuntime-ThirdPartyNotices.txt`、`PaddleOCR-LICENSE.txt` を同梱しています。

@@ -12,6 +12,7 @@
 | 操作の状態・世代・取得・確定の前後 | `Revclip/Services/OCR/RCOCRCoordinator.swift` | `request(fromApplication:eventTime:origin:)`（ホットキーとメニューの単一の入口）、`commit(_:context:id:using:)`、`invalidate()`、`cancel()` |
 | 選択UIと十字 | `Revclip/Services/OCR/RCOCRSelectionController.swift` | `show()`、`close()`、`refreshPointer()`、`releasePointer()` |
 | 認識の分離・終了監視・上限付き通信 | `Revclip/Services/OCR/RCOCRWorkerService.swift`、`RCOCRWorkerClient.swift`、`RCOCRWorkerProtocol.swift`、`RevclipOCRWorker/main.swift` | `recognize`、`RCOCRWorkerLifetime`、プロセス終了と入力／出力上限 |
+| 同梱モデルの選択・推論 | `Revclip/Services/OCR/RCVisionTextRecognizer.swift`、`RevclipOCRWorker/RCBundledTextRecognizer.swift`、`RevclipOCRWorker/RCOCRModel.mm` | `usesBundledOCR`、`recognize`、`loadRuntime` |
 | 認識と整形 | `Revclip/Services/OCR/RCVisionTextRecognizer.swift` | `recognizeCrop`、`format(_:imageSize:)`、`isListMarker(_:)` |
 | コピーの確定と履歴の受付 | `Revclip/Services/RCClipboardService.m` | `beginOCRFromApplication:saveToHistory:refusal:`、`commitRecognizedText:context:completion:`、`persistClipData:` |
 | メニューの追跡の終了待ち | `Revclip/Managers/RCMenuManager.m` | `performAfterMenuTrackingEnds:`、`menuDidClose:`、`menuWillOpen:` |
@@ -260,3 +261,11 @@ node "$REVH" command run --guard required --class heavy --root "$PWD" --task <�
 ## 2026-10-02：実画像の認識とSwift 6の終了監視
 
 現在の認識経路はサンプル準備／準備済みstampを使用しない。選択した画像を1つのヘルパーで直接認識し、OSモデル構築を含め最大90秒、外側92秒で終了する。2秒を超えた認識には取消可能な通知を表示する。期限と親終了のGCDコールバックは明示 `@Sendable` とする。Swift 6のトップレベルで無注釈のコールバックを作ると、MainActorを継承してglobalキューでSIGTRAPを起こし得る。`test_ocr_worker_lifecycle.py` が本番の終了監視実装を別プロセスで検証する。`RCOCRWorkerServiceTests` と `RCOCRFirstRunTests` は直接認識・遅い初回結果・取消・期限超過・通知の世代を確認する。現在の状態は [REV_OCR.md](REV_OCR.md) を参照する。
+
+## 同梱モデルの更新と検査（v0.2.8以降）
+
+- `project.yml` の `preGenCommand` が `scripts/prepare_ocr.py` を実行する。固定したPaddlePaddleのリビジョンとONNX Runtimeの公式アーカイブを照合し、必要なファイルだけを展開する。アプリの起動時にダウンロードしない。
+- 認識用辞書はSmall認識モデルの `inference.yml` の `PostProcess.character_dict` を順序どおりに読み、先頭にCTCの空文字、末尾に半角空白を追加したUTF-8のJSON配列。辞書・重みの更新時は生成時と実行時のハッシュ、テンソル形状、ライセンスを合わせて確認する。
+- RGBXの選択画像をワーカーで直接処理する。検出は長辺960、短辺の目安64、32の倍数に丸める。確率マップの連結成分から横書きの枠を取り、同じ行の近い断片をまとめる。検出枠は128個まで、認識は高さ48、幅は1枠3200・合計64000まで。上限超過時に途中の結果をコピーしない。
+- ランタイムのロード前に `ORT_DISABLE_TELEMETRY=1` を設定する。CPU推論は最大2スレッド。アプリ本体にはリンクせず、署名されたライブラリを同梱して短命の子だけが読み込む。Intel用の実行ファイルでは読み込まない。
+- 変更時は `RCOCRBundledTests` の日英・白紙・日付・経路選択、既存の中断・タイムアウト・確定処理、および署名したアプリからの実行を確認する。実機の画面収録許可やクリップボード操作と、合成画像を使った認識試験を区別する。

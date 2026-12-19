@@ -97,7 +97,7 @@ static NSDictionary<NSString *, NSDictionary *> *RCSettingsDefinitions(void) {
         add(@"ocr_save_history", kRCOCRSaveHistoryKey, @"boolean", @YES, @"ocr", @{@"description":@"Recognized text is stored only while clipboard access is always allowed and the usual history rules permit it; otherwise it is copied only."});
         add(@"ocr_language_correction", kRCOCRCorrectionKey, @"boolean", @NO, @"ocr", @{@"description":@"Apple Vision language correction. Off keeps URLs, identifiers and code as recognized."});
         add(@"ocr_language", kRCOCRLanguageKey, @"string", @"auto", @"ocr", @{@"enum_source":@"runtime", @"always_allowed":@[@"auto", @"ja-en"],
-            @"description":@"auto, ja-en, or a recognition language this macOS reports; allowed_values in this schema is the list for the running system. An unsupported value is rejected, never replaced."});
+            @"description":@"On Apple silicon with correction off, ja-en and auto (Japanese or English first) use bundled OCR. Other settings use Apple Vision. See allowed_values for supported languages."});
         for (NSString *key in RCSettingsShortcutSlots()) {
             RCKeyCombo fallback = [RCHotKeyService defaultKeyComboForSlot:RCSettingsShortcutSlots()[key]];
             add(key, nil, @"shortcut", RCSettingsShortcutObject(fallback), @"shortcuts", @{

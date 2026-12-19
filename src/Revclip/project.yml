@@ -1,6 +1,7 @@
 # Copyright (c) 2024-2026 Revclip. Licensed under AGPL-3.0-only; see THIRD_PARTY_NOTICES.md for prior code.
 name: Revclip
 options:
+  preGenCommand: python3 ../../scripts/prepare_ocr.py
   deploymentTarget:
     macOS: "14.0"
   bundleIdPrefix: com.revclip
@@ -54,6 +55,11 @@ targets:
       - sdk: Security.framework
       - sdk: ServiceManagement.framework
       - sdk: UserNotifications.framework
+      # 認識時にヘルパーだけが明示的に読み込む。アプリ本体へのリンクは不要。
+      - framework: OCRVendor/libonnxruntime.1.dylib
+        link: false
+        embed: true
+        codeSign: true
       - framework: Revclip/Vendor/Sparkle/Sparkle.framework
         embed: true
         weak: true
@@ -63,8 +69,8 @@ targets:
         CFBundleName: "$(PRODUCT_NAME)"
         CFBundleDisplayName: "$(PRODUCT_NAME)"
         CFBundleIdentifier: "$(PRODUCT_BUNDLE_IDENTIFIER)"
-        CFBundleVersion: "66"
-        CFBundleShortVersionString: "0.2.7"
+        CFBundleVersion: "67"
+        CFBundleShortVersionString: "0.2.8"
         CFBundleExecutable: "$(EXECUTABLE_NAME)"
         CFBundlePackageType: "APPL"
         CFBundleSignature: "????"
@@ -103,6 +109,9 @@ targets:
       # NDEBUG/SQLITE_DEBUG mode; keep that mode consistent for this file.
       - path: Revclip/Vendor/SQLCipher/sqlite3.c
         compilerFlags: "-DNDEBUG"
+      - path: OCRVendor/RevclipOCR
+        type: folder
+        buildPhase: resources
       - path: ../../agents/AgentSupport
         type: folder
         buildPhase: resources
@@ -220,6 +229,12 @@ targets:
     settings:
       base:
         PRODUCT_NAME: revclip-ocr
+        CLANG_ENABLE_OBJC_ARC: true
+        CLANG_CXX_LANGUAGE_STANDARD: "c++17"
+        SYSTEM_HEADER_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(PROJECT_DIR)/OCRVendor/include"
+        SWIFT_OBJC_BRIDGING_HEADER: RevclipOCRWorker/RCOCRModel.h
         PRODUCT_BUNDLE_IDENTIFIER: com.revclip.ocr-worker
         ENABLE_CODE_COVERAGE: NO
         CLANG_ENABLE_CODE_COVERAGE: NO

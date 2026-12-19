@@ -296,3 +296,12 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Revclip OCR
+===========
+
+PP-OCRv6 Tiny (検出)、Small (認識) と文字辞書は PaddlePaddle の Apache-2.0 配布物です。
+文字辞書は推論用の空白記号を追加してJSONに変換しています。モデルの重みは変更していません。
+ONNX Runtime 1.32.0 は Microsoft の MIT ライセンスの配布物です。
+原文はアプリの Resources/RevclipOCR にある PaddleOCR-LICENSE.txt、
+ONNXRuntime-LICENSE.txt、ONNXRuntime-ThirdPartyNotices.txt を参照してください。

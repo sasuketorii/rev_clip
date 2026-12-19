@@ -27,3 +27,6 @@ __pycache__/
 
 # Private maintainer notes and local signing configuration
 .local/
+
+# 公式配布物から検証して展開するOCRランタイムとモデル
+/src/Revclip/OCRVendor/

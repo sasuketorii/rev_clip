@@ -216,7 +216,7 @@ Current Revclip releases (v0.1.0 onward) use **[AGPL-3.0-only](LICENSE)**, not a
 
 ## faster OCR
 
-Press `⌘⇧2`, select screen text, then paste the copied result. faster OCR uses AppKit selection, a temporary ScreenCaptureKit frame and on-device Apple Vision on macOS 14 or later. The "faster OCR" settings page controls the switch, shortcut, language, language correction and history saving, and "Permission Status" shows the state of Screen Recording and the other permissions. The same settings are available through the CLI `settings-get` / `settings-set`; no CLI operation captures the screen or returns recognized text.
+Press `⌘⇧2`, select screen text, then paste the copied result. faster OCR uses AppKit selection, a temporary ScreenCaptureKit frame and on-device recognition on macOS 14 or later. On Apple silicon with language correction off, Japanese + English and Automatic (Japanese or English first) use models included in the app. Other configurations use Apple Vision. The "faster OCR" settings page controls the switch, shortcut, language, language correction and history saving, and "Permission Status" shows the state of Screen Recording and the other permissions. The same settings are available through the CLI `settings-get` / `settings-set`; no CLI operation captures the screen or returns recognized text.
 
 Images are not saved or sent; copied text remains on the OS clipboard. Recognized text carries the transient pasteboard marker (`org.nspasteboard.TransientType`), so other clipboard managers that honor it do not record that text. It is saved to Revclip history only while clipboard access for Revclip is set to always allow; otherwise it is copied only.
 
